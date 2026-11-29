@@ -53,3 +53,10 @@ npm run build
 cd src-tauri && cargo build --release
 # Binary: terminal/src-tauri/target/release/cmdfix-terminal
 ```
+
+---
+
+## Support
+
+CmdFix is free and open-source (MIT). If it saves you time, you can star the repo or support development via [GitHub Sponsors](https://github.com/sponsors/pitcockchris79).
+
