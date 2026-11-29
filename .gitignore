@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+terminal/node_modules/
+terminal/dist/
+terminal/src-tauri/target/
+terminal/src-tauri/gen/

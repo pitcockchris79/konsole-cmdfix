@@ -1,0 +1,14 @@
+[package]
+name = "cmdfix-terminal"
+version = "0.2.0"
+description = "Local-first terminal with live --help/man grounded command fixing"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+portable-pty = "0.8"

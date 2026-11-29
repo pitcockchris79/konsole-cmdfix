@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CmdFix Terminal</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <span class="title">CmdFix Terminal</span>
+          <span id="status-badge" class="badge">local</span>
+        </div>
+        <div class="controls">
+          <button id="ask-btn" class="btn btn-ghost" title="Natural language command (Ctrl+K)">Ask (Ctrl+K)</button>
+          <select id="model-select" class="select" title="Ollama / LLM model">
+            <option value="">Auto model</option>
+          </select>
+          <label class="toggle" title="Auto-suggest fixes when commands fail">
+            <input id="autofix-toggle" type="checkbox" checked />
+            <span>Auto-Fix</span>
+          </label>
+        </div>
+      </header>
+
+      <div id="ask-bar" class="ask-bar hidden">
+        <input id="ask-input" type="text" placeholder="Describe what you want to run (e.g. set wlan1 unmanaged in nmcli)..." />
+        <button id="ask-submit" class="btn btn-primary">Generate</button>
+        <button id="ask-close" class="btn btn-ghost">Esc</button>
+      </div>
+
+      <main id="terminal-container"></main>
+
+      <section id="fix-dock" class="fix-dock hidden">
+        <div class="fix-header">
+          <span id="fix-title" class="fix-title">CmdFix</span>
+          <span id="fix-meta" class="fix-meta"></span>
+        </div>
+        <div class="fix-body">
+          <code id="fix-command" class="fix-command"></code>
+          <div id="fix-reason" class="fix-reason"></div>
+        </div>
+        <div class="fix-actions">
+          <button id="btn-run" class="btn btn-primary">Run ⏎</button>
+          <button id="btn-load" class="btn btn-secondary">Load into Prompt</button>
+          <button id="btn-explain" class="btn btn-ghost">Explain</button>
+          <button id="btn-copy" class="btn btn-ghost">Copy</button>
+          <button id="btn-dismiss" class="btn btn-ghost">Dismiss</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
