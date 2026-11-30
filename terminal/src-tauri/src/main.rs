@@ -340,6 +340,49 @@ async fn cmdfix_explain(cmd: String, model: String) -> Result<CmdfixResult, Stri
     .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn clipboard_read() -> Result<String, String> {
+    let candidates: &[(&str, &[&str])] = &[
+        ("wl-paste", &["--no-newline"]),
+        ("xclip", &["-o", "-selection", "clipboard"]),
+        ("xsel", &["-ob"]),
+    ];
+    for (bin, args) in candidates {
+        if let Ok(out) = Command::new(bin).args(*args).output() {
+            if out.status.success() {
+                return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
+            }
+        }
+    }
+    Err("no clipboard tool (wl-paste/xclip/xsel) available".into())
+}
+
+#[tauri::command]
+fn clipboard_write(text: String) -> Result<(), String> {
+    let candidates: &[(&str, &[&str])] = &[
+        ("wl-copy", &[]),
+        ("xclip", &["-i", "-selection", "clipboard"]),
+        ("xsel", &["-ib"]),
+    ];
+    for (bin, args) in candidates {
+        if let Ok(mut child) = Command::new(bin)
+            .args(*args)
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(mut stdin) = child.stdin.take() {
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            if let Ok(status) = child.wait() {
+                if status.success() {
+                    return Ok(());
+                }
+            }
+        }
+    }
+    Err("no clipboard tool (wl-copy/xclip/xsel) available".into())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(PtyState {
@@ -354,6 +397,8 @@ fn main() {
             cmdfix_fix,
             cmdfix_ask,
             cmdfix_explain,
+            clipboard_read,
+            clipboard_write,
         ])
         .run(tauri::generate_context!())
         .expect("error while running CmdFix Terminal");

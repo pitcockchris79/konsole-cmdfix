@@ -163,9 +163,53 @@ btnExplain.addEventListener('click', async () => {
   }
 });
 
+async function copyText(text: string) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    await invoke('clipboard_write', { text }).catch(() => {});
+  }
+}
+
+async function pasteToPty() {
+  let text = '';
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {
+    text = await invoke<string>('clipboard_read').catch(() => '');
+  }
+  if (text) {
+    await invoke('pty_write', { data: text }).catch(() => {});
+  }
+}
+
+term.attachCustomKeyEventHandler((ev: KeyboardEvent) => {
+  if (ev.type !== 'keydown') return true;
+  const key = ev.key.toLowerCase();
+
+  // Ctrl+Shift+C -> copy selection (do not send SIGINT)
+  if (ev.ctrlKey && ev.shiftKey && key === 'c') {
+    ev.preventDefault();
+    if (term.hasSelection()) {
+      void copyText(term.getSelection());
+    }
+    return false;
+  }
+
+  // Ctrl+Shift+V or Shift+Insert -> paste into PTY
+  if ((ev.ctrlKey && ev.shiftKey && key === 'v') || (ev.shiftKey && ev.key === 'Insert')) {
+    ev.preventDefault();
+    void pasteToPty();
+    return false;
+  }
+
+  return true;
+});
+
 btnCopy.addEventListener('click', async () => {
   if (!currentSuggestion) return;
-  await navigator.clipboard.writeText(currentSuggestion).catch(() => {});
+  await copyText(currentSuggestion);
   btnCopy.textContent = 'Copied!';
   setTimeout(() => {
     btnCopy.textContent = 'Copy';
